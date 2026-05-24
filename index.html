@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ADAM VERO — Premium DJ</title>
+  <meta name="description" content="ADAM VERO — חוויות DJ פרימיום לחתונות, אירועים פרטיים ומסיבות יוקרה.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Three.js importmap (must come before any module scripts) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.163.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.163.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- Tailwind CDN Play -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heebo: ['Heebo', 'sans-serif'],
+            grotesk: ['Space Grotesk', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ── RESET & BASE ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #050507;
+      color: #F7F7F7;
+      font-family: 'Heebo', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #050507; }
+    ::-webkit-scrollbar-thumb { background: #149DFF; border-radius: 10px; }
+
+    /* ── TYPOGRAPHY ── */
+    .brand { font-family: 'Space Grotesk', sans-serif; font-weight: 800; }
+
+    /* ── HERO ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(36px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .h1 { opacity: 0; animation: fadeUp .9s ease forwards; animation-delay: .15s; }
+    .h2 { opacity: 0; animation: fadeUp .9s ease forwards; animation-delay: .4s; }
+    .h3 { opacity: 0; animation: fadeUp .9s ease forwards; animation-delay: .65s; }
+    .h4 { opacity: 0; animation: fadeUp .9s ease forwards; animation-delay: .9s; }
+    .h5 { opacity: 0; animation: fadeUp .9s ease forwards; animation-delay: 1.15s; }
+
+    /* ── SCROLL REVEAL — marker class only, opacity managed by GSAP inline styles ── */
+    .reveal { }
+
+    /* ── SCROLL PROGRESS BAR ── */
+    #scroll-bar {
+      position: fixed; top: 0; inset-inline-start: 0; inset-inline-end: 0;
+      height: 2px; z-index: 200; transform-origin: left;
+      transform: scaleX(0);
+      background: linear-gradient(to right, #149DFF 0%, #6B2DFF 60%, #8B5CFF 100%);
+      will-change: transform;
+    }
+
+    /* ── GALLERY PARALLAX ── */
+    .gallery-item img {
+      will-change: transform;
+    }
+
+    /* ── CURSOR GLOW ── */
+    #cursor-glow {
+      position: fixed; pointer-events: none; z-index: 999;
+      width: 380px; height: 380px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(20,157,255,.07) 0%, transparent 70%);
+      transform: translate(-50%, -50%);
+      transition: opacity .4s ease;
+      opacity: 0;
+    }
+
+    /* ── FLOAT ANIMATION ── */
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-9px); }
+    }
+    .float { animation: float 2.4s ease-in-out infinite; }
+
+    /* ── GLOW PULSE ── */
+    @keyframes glowPulse {
+      0%, 100% { opacity: .3; }
+      50%       { opacity: .6; }
+    }
+    .glow-pulse { animation: glowPulse 4s ease-in-out infinite; }
+
+    /* ── WAVEFORM BARS ── */
+    @keyframes wave {
+      0%, 100% { transform: scaleY(.25); }
+      50%       { transform: scaleY(1); }
+    }
+    .bar { transform-origin: bottom; }
+
+    /* ── NAV ── */
+    #nav {
+      position: fixed; top: 0; inset-inline: 0; z-index: 50;
+      padding: 18px 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: background .35s ease, backdrop-filter .35s ease, border-color .35s ease, padding .35s ease;
+      border-bottom: 1px solid transparent;
+    }
+    #nav.scrolled {
+      background: rgba(5,5,7,.88);
+      backdrop-filter: blur(18px);
+      border-color: rgba(255,255,255,.06);
+      padding-top: 12px; padding-bottom: 12px;
+    }
+    .nav-link {
+      color: #D9D9D9; font-size: .85rem; font-weight: 500;
+      text-decoration: none; letter-spacing: .02em;
+      transition: color .2s;
+    }
+    .nav-link:hover { color: #F7F7F7; }
+
+    /* ── BUTTONS ── */
+    .btn-primary {
+      background: #149DFF; color: #fff;
+      font-weight: 700; font-size: .92rem;
+      padding: 13px 30px; border-radius: 50px;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 22px rgba(20,157,255,.35);
+      transition: box-shadow .3s, transform .2s, background .2s;
+      border: none; cursor: pointer;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 0 44px rgba(20,157,255,.6);
+      transform: translateY(-2px);
+      background: #0d8ae8;
+    }
+    .btn-outline {
+      background: transparent; color: #F7F7F7;
+      font-weight: 600; font-size: .92rem;
+      padding: 12px 30px; border-radius: 50px;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(247,247,247,.35);
+      transition: border-color .3s, background .3s, transform .2s;
+      cursor: pointer;
+    }
+    .btn-outline:hover {
+      border-color: rgba(247,247,247,.8);
+      background: rgba(247,247,247,.06);
+      transform: translateY(-2px);
+    }
+
+    /* ── SECTION CHIP ── */
+    .chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin-bottom: 16px;
+    }
+    .chip::before {
+      content: ''; display: block;
+      width: 28px; height: 2px; background: #149DFF;
+      border-radius: 2px;
+    }
+    .chip-text {
+      color: #149DFF; font-size: .72rem;
+      letter-spacing: .18em; text-transform: uppercase; font-weight: 600;
+    }
+
+    /* ── GALLERY ── */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-auto-rows: 280px;
+      gap: 10px;
+    }
+    .g-tall  { grid-row: span 2; }
+    .g-wide  { grid-column: span 2; }
+
+    .gallery-item {
+      overflow: hidden; border-radius: 12px; position: relative; cursor: pointer;
+    }
+    .gallery-item img {
+      width: 100%; height: 115%; margin-top: -7.5%;
+      object-fit: cover;
+      transition: transform .6s ease;
+      display: block;
+      will-change: transform;
+    }
+    .gallery-item::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(107,45,255,0) 0%, rgba(20,157,255,0) 100%);
+      transition: background .4s ease;
+      border-radius: 12px;
+    }
+    .gallery-item:hover img { transform: scale(1.08); }
+    .gallery-item:hover::after {
+      background: linear-gradient(135deg, rgba(107,45,255,.38) 0%, rgba(20,157,255,.18) 100%);
+    }
+
+    /* ── REVIEW CARD ── */
+    .review-card {
+      background: #0c0c10;
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 20px; padding: 32px;
+      transition: border-color .3s, transform .3s;
+    }
+    .review-card:hover {
+      border-color: rgba(139,92,255,.35);
+      transform: translateY(-5px);
+    }
+
+    /* ── NEWS CARD ── */
+    .news-card {
+      background: #0f0f13;
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 18px; overflow: hidden;
+      transition: border-color .3s, transform .3s;
+    }
+    .news-card:hover {
+      border-color: rgba(20,157,255,.28);
+      transform: translateY(-5px);
+    }
+    .news-card .thumb { overflow: hidden; }
+    .news-card .thumb img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform .5s ease;
+      display: block;
+    }
+    .news-card:hover .thumb img { transform: scale(1.07); }
+
+    /* ── PLAYER CARD ── */
+    .player-card {
+      background: #0f0f13;
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 18px; padding: 22px 26px;
+      transition: border-color .3s;
+    }
+    .player-card:hover { border-color: rgba(20,157,255,.3); }
+
+    /* ── FORM ── */
+    .field {
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .field label {
+      font-size: .7rem; letter-spacing: .15em;
+      text-transform: uppercase; color: rgba(217,217,217,.55);
+      font-weight: 600;
+    }
+    .field input, .field select, .field textarea {
+      background: transparent;
+      border: none; border-bottom: 1px solid rgba(255,255,255,.18);
+      color: #F7F7F7; font-family: 'Heebo', sans-serif;
+      font-size: 16px; padding: 11px 0;
+      outline: none; width: 100%;
+      text-align: right; direction: rtl;
+      transition: border-color .25s;
+      border-radius: 0;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .field input::placeholder,
+    .field textarea::placeholder { color: rgba(217,217,217,.32); }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus { border-color: #149DFF; }
+    .field select option { background: #101014; color: #F7F7F7; }
+    .field textarea { resize: none; }
+
+    /* ── SOCIAL ICONS ── */
+    .social-btn {
+      color: rgba(217,217,217,.38);
+      transition: color .22s, transform .22s;
+    }
+    .social-btn:hover { color: #149DFF; transform: translateY(-3px); }
+
+    /* ── PLAY BUTTON ── */
+    .play-btn {
+      width: 48px; height: 48px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; border: none; cursor: pointer;
+      transition: transform .2s, filter .2s;
+    }
+    .play-btn:hover { transform: scale(1.12); filter: brightness(1.15); }
+
+    /* ── STROKE BG TEXT ── */
+    .stroke-bg {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none; overflow: hidden; user-select: none;
+      font-family: 'Space Grotesk', sans-serif; font-weight: 900;
+      font-size: clamp(120px, 20vw, 240px);
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(247,247,247,.045);
+      letter-spacing: -.02em;
+      white-space: nowrap;
+    }
+
+    /* ── MOBILE ── */
+    #mobile-nav {
+      position: fixed; inset: 0; z-index: 45;
+      background: rgba(5,5,7,.97);
+      backdrop-filter: blur(20px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px;
+      opacity: 0; pointer-events: none;
+      transition: opacity .3s ease;
+    }
+    #mobile-nav.open { opacity: 1; pointer-events: all; }
+    .mobile-link {
+      color: #F7F7F7; font-size: 1.6rem; font-weight: 700;
+      text-decoration: none; letter-spacing: .04em;
+      transition: color .2s;
+    }
+    .mobile-link:hover { color: #149DFF; }
+
+    /* ── HAM ICON ── */
+    .ham span {
+      display: block; width: 24px; height: 2px;
+      background: #F7F7F7; border-radius: 2px;
+      transition: transform .3s, opacity .3s;
+      transform-origin: center;
+    }
+    .ham.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .ham.open span:nth-child(2) { opacity: 0; }
+    .ham.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* ── TAILWIND-LIKE VISIBILITY HELPERS ── */
+    .hidden { display: none !important; }
+    @media (min-width: 768px) {
+      .md\:flex   { display: flex !important; }
+      .md\:hidden { display: none !important; }
+    }
+
+    /* ── RESPONSIVE — MOBILE ── */
+    @media (max-width: 767px) {
+      /* Nav */
+      #nav { padding: 13px 18px; }
+
+      /* Hero */
+      .hero-title { font-size: clamp(3rem, 15vw, 5.5rem) !important; line-height: .9 !important; }
+
+      /* Sections — reduce vertical & horizontal padding */
+      #about, #shows, #reviews, #news, #music, #contact {
+        padding-top: 64px !important;
+        padding-bottom: 64px !important;
+      }
+      #about > div:nth-child(2),
+      #shows > div,
+      #reviews > div,
+      #news > div,
+      #music > div {
+        padding-left: 18px !important;
+        padding-right: 18px !important;
+      }
+
+      /* About portrait: cap width so it doesn't fill too much vertical space */
+      #about .about-grid > :first-child > div > div {
+        width: clamp(220px, 72vw, 300px) !important;
+        aspect-ratio: 4/3 !important;
+      }
+
+      /* Gallery */
+      .gallery-grid {
+        grid-template-columns: 1fr !important;
+        grid-auto-rows: 220px !important;
+        gap: 8px !important;
+        overflow: hidden;
+      }
+      .g-tall, .g-wide { grid-row: span 1 !important; grid-column: span 1 !important; }
+
+      /* Hide headphones canvas on mobile — fireworks only */
+      #headphones-canvas { display: none !important; }
+
+      /* Reviews */
+      .reviews-grid { grid-template-columns: 1fr !important; }
+
+      /* News */
+      .news-grid { grid-template-columns: 1fr !important; }
+
+      /* Music player: wrap if needed */
+      .player-card > div {
+        gap: 12px !important;
+      }
+      .player-card span[style*="font-size:.9rem"] {
+        font-size: .8rem !important;
+        white-space: normal !important;
+      }
+
+      /* Booking form rows */
+      .form-row { grid-template-columns: 1fr !important; gap: 20px !important; }
+
+      /* Social icons — touch targets */
+      .social-btn { padding: 10px; }
+
+      /* Footer */
+      footer > div { flex-direction: column !important; align-items: center !important; text-align: center !important; gap: 16px !important; }
+
+      /* Stats boxes font reduction */
+      #stat-events, #stat-years, #stat-pct { font-size: 1.7rem !important; }
+    }
+
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .gallery-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        grid-auto-rows: 260px;
+      }
+      .g-wide { grid-column: span 2; }
+    }
+
+    /* iOS 100vh fix */
+    @supports (-webkit-touch-callout: none) {
+      #hero { height: -webkit-fill-available; min-height: 100vh; }
+    }
+
+    /* ── Headphones 3D canvas — full section overlay ── */
+    #headphones-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+    #headphones-canvas {
+      z-index: 1; /* above section bg */
+    }
+    #headphones-canvas.hp-visible {
+      opacity: 0.82;
+    }
+    @media (max-width: 767px) {
+      #headphones-canvas.hp-visible { opacity: 0.40; }
+    }
+
+    /* Fireworks — screen blend makes black transparent, only colored sparks show */
+    #fireworks-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      mix-blend-mode: screen;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Scroll progress bar -->
+<div id="scroll-bar"></div>
+
+<!-- Cursor glow (desktop) -->
+<div id="cursor-glow"></div>
+
+<!-- ═══════════════════════════════════════════
+     NAV
+════════════════════════════════════════════ -->
+<nav id="nav">
+  <!-- Logo -->
+  <a href="#hero" class="brand" style="font-size:1.15rem; color:#F7F7F7; text-decoration:none; letter-spacing:-.02em;">
+    ADAM VERO
+  </a>
+
+  <!-- Desktop links -->
+  <div style="display:flex; align-items:center; gap:36px;" class="hidden md:flex">
+    <a href="#about"   class="nav-link">אודות</a>
+    <a href="#shows"   class="nav-link">הופעות</a>
+    <a href="#reviews" class="nav-link">ביקורות</a>
+    <a href="#news"    class="nav-link">חדשות</a>
+    <a href="#music"   class="nav-link">מוזיקה</a>
+    <a href="#contact" class="nav-link">צור קשר</a>
+    <a href="#contact" class="btn-primary" style="padding:10px 22px; font-size:.82rem;">הזמן עכשיו</a>
+  </div>
+
+  <!-- Hamburger (mobile) -->
+  <button id="ham-btn" class="ham md:hidden" style="background:none;border:none;cursor:pointer;display:flex;flex-direction:column;gap:5px;padding:4px;" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile nav overlay -->
+<div id="mobile-nav">
+  <a href="#about"   class="mobile-link" onclick="closeNav()">אודות</a>
+  <a href="#shows"   class="mobile-link" onclick="closeNav()">הופעות</a>
+  <a href="#reviews" class="mobile-link" onclick="closeNav()">ביקורות</a>
+  <a href="#news"    class="mobile-link" onclick="closeNav()">חדשות</a>
+  <a href="#music"   class="mobile-link" onclick="closeNav()">מוזיקה</a>
+  <a href="#contact" class="mobile-link" onclick="closeNav()">צור קשר</a>
+  <a href="#contact" class="btn-primary" style="margin-top:8px;" onclick="closeNav()">הזמן עכשיו</a>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     HERO
+════════════════════════════════════════════ -->
+<section id="hero" style="position:relative; height:100vh; min-height:600px; overflow:hidden; display:flex; align-items:center; justify-content:center; text-align:center;">
+
+  <!-- Video background -->
+  <video
+    id="hero-video"
+    src="%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%9C%D7%94%D7%99%D7%A8%D7%95%20.mp4"
+    autoplay muted loop playsinline
+    style="position:absolute; inset:0; width:100%; height:115%; object-fit:cover; z-index:0; top:-7.5%;"
+  ></video>
+
+  <!-- Gradient overlay -->
+  <div style="position:absolute; inset:0; z-index:1;
+    background: linear-gradient(to bottom,
+      rgba(5,5,7,.25) 0%,
+      rgba(5,5,7,.5)  45%,
+      rgba(5,5,7,.82) 75%,
+      #050507         100%);"></div>
+
+  <!-- Content -->
+  <div id="hero-content" style="position:relative; z-index:2; padding: 0 20px; max-width:900px; width:100%;">
+
+    <!-- Main title -->
+    <h1 class="h2 hero-title" style="
+      font-family: 'Heebo', sans-serif;
+      font-size: clamp(3.2rem, 10vw, 8rem);
+      font-weight: 900;
+      color: #F7F7F7;
+      line-height: .88;
+      letter-spacing: -.03em;
+      margin-bottom: 22px;
+    ">DJ<br>ADAM VERO</h1>
+
+    <!-- Tagline -->
+    <p class="h3" style="color:#D9D9D9; font-size:clamp(.85rem,2.2vw,1.15rem); letter-spacing:.28em; text-transform:uppercase; font-weight:400; margin-bottom:12px;">
+      בואו נתחיל את המסיבה
+    </p>
+
+    <!-- Subtitle -->
+    <p class="h4" style="color:rgba(217,217,217,.65); font-size:clamp(.82rem,1.5vw,.95rem); max-width:460px; margin:0 auto 36px; line-height:1.75; font-weight:300;">
+      חוויות DJ פרימיום לחתונות, אירועים פרטיים ומסיבות יוקרה
+    </p>
+
+    <!-- CTA row -->
+    <div class="h5" style="display:flex; flex-wrap:wrap; gap:14px; justify-content:center;">
+      <a href="#contact" class="btn-primary">הזמן עכשיו</a>
+      <a href="#shows"   class="btn-outline">צפה בהופעות</a>
+    </div>
+  </div>
+
+  <!-- Scroll arrow -->
+  <div class="float" style="position:absolute; bottom:30px; left:50%; transform:translateX(-50%); z-index:2; cursor:pointer; text-align:center;"
+    onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">
+    <div style="color:rgba(217,217,217,.4); font-size:.65rem; letter-spacing:.18em; text-transform:uppercase; margin-bottom:6px;">גלול</div>
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <path d="M9 3v12M9 15L4 10M9 15l5-5" stroke="rgba(217,217,217,.45)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     ABOUT
+════════════════════════════════════════════ -->
+<section id="about" style="position:relative; background:#101014; padding: 100px 0; overflow:hidden;">
+
+  <div class="stroke-bg">ABOUT</div>
+
+  <div style="max-width:1200px; margin:0 auto; padding:0 40px; position:relative; z-index:1;">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:72px; align-items:center;"
+         class="about-grid">
+
+      <!-- Image -->
+      <div class="reveal" style="display:flex; justify-content:center;">
+        <div style="position:relative;">
+          <!-- Glow halo -->
+          <div style="position:absolute; inset:-20px; background:rgba(139,92,255,.18); border-radius:28px; filter:blur(40px);"></div>
+          <!-- Portrait -->
+          <div style="
+            position:relative;
+            width:clamp(260px, 32vw, 400px);
+            aspect-ratio: 3/4;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 32px 80px rgba(0,0,0,.75), 0 0 0 1px rgba(255,255,255,.06);
+          ">
+            <img
+              src="3d9f77ab-affd-433a-bace-9c94ae768819.png"
+              alt="ADAM VERO"
+              style="width:100%; height:100%; object-fit:cover; object-position: center top;"
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Text -->
+      <div>
+        <div class="chip"><span class="chip-text">אודותי</span></div>
+
+        <h2 style="font-size:clamp(2rem,4vw,3.2rem); font-weight:900; color:#F7F7F7; line-height:1.1; margin-bottom:24px;">
+          יוצר חוויות.<br>לא רק מוזיקה.
+        </h2>
+
+        <p style="color:#D9D9D9; font-size:1rem; line-height:1.85; font-weight:400; margin-bottom:40px;">
+          ADAM VERO יוצר יותר מפלייליסט — הוא יוצר אווירת אירוע מלאה. עם אינסטינקטים מוזיקליים חדים, סאונד פרימיום ויכולת רגועה לקרוא כל קהל, הוא הופך כל אירוע לחוויה מתוזמנת בצורה מושלמת: אלגנטית בהתחלה, פוצצת כשצריך.
+        </p>
+
+        <!-- Stats -->
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); border:1px solid rgba(255,255,255,.08); border-radius:16px; overflow:hidden;">
+          <div style="text-align:center; padding:22px 12px; border-left:1px solid rgba(255,255,255,.08);">
+            <div id="stat-events" class="brand" style="font-size:2.1rem; color:#F7F7F7; letter-spacing:-.02em;">0+</div>
+            <div style="color:rgba(217,217,217,.55); font-size:.78rem; margin-top:4px;">אירועים</div>
+          </div>
+          <div style="text-align:center; padding:22px 12px; border-left:1px solid rgba(255,255,255,.08);">
+            <div id="stat-years" class="brand" style="font-size:2.1rem; color:#F7F7F7; letter-spacing:-.02em;">0</div>
+            <div style="color:rgba(217,217,217,.55); font-size:.78rem; margin-top:4px;">שנות ניסיון</div>
+          </div>
+          <div style="text-align:center; padding:22px 12px;">
+            <div id="stat-pct" class="brand" style="font-size:2.1rem; color:#F7F7F7; letter-spacing:-.02em;">0%</div>
+            <div style="color:rgba(217,217,217,.55); font-size:.78rem; margin-top:4px;">לקוחות מרוצים</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Responsive about grid -->
+  <style>
+    @media (max-width: 767px) {
+      .about-grid { grid-template-columns: 1fr !important; gap: 40px !important; }
+    }
+  </style>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     GALLERY / SHOWS
+════════════════════════════════════════════ -->
+<section id="shows" style="background:#050507; padding:100px 0; overflow:hidden;">
+  <div style="max-width:1280px; margin:0 auto; padding:0 28px;">
+
+    <!-- Header -->
+    <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; margin-bottom:44px; gap:12px;">
+      <div>
+        <div class="chip"><span class="chip-text">גלריה</span></div>
+        <h2 style="font-size:clamp(2.2rem,5vw,3.5rem); font-weight:900; color:#F7F7F7; margin:0;">הופעות</h2>
+      </div>
+      <p style="color:rgba(217,217,217,.45); font-size:.88rem; font-style:italic;">
+        אירועים אמיתיים. אנרגיה אמיתית. חיבור אמיתי.
+      </p>
+    </div>
+
+    <!-- Grid -->
+    <div class="gallery-grid">
+
+      <!-- 1 rooftop - tall -->
+      <div class="gallery-item g-tall">
+        <img src="%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%94%D7%99%D7%A8%D7%95/1.png" alt="Rooftop Party">
+      </div>
+
+      <!-- 2 garden - square -->
+      <div class="gallery-item">
+        <img src="%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%94%D7%99%D7%A8%D7%95/2.png" alt="Garden Wedding">
+      </div>
+
+      <!-- 3 concert - tall -->
+      <div class="gallery-item g-tall">
+        <img src="%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%94%D7%99%D7%A8%D7%95/3.png" alt="Concert Stage">
+      </div>
+
+      <!-- 4 beach sunset -->
+      <div class="gallery-item">
+        <img src="%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%94%D7%99%D7%A8%D7%95/ChatGPT%20Image%20May%2017%2C%202026%2C%2001_55_04%20PM%20%281%29.png" alt="Beach Sunset">
+      </div>
+
+      <!-- 5 night crowd - wide -->
+      <div class="gallery-item g-wide">
+        <img src="%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%94%D7%99%D7%A8%D7%95/ChatGPT%20Image%20May%2018%2C%202026%2C%2011_31_30%20AM.png" alt="Night Crowd">
+      </div>
+
+      <!-- 6 -->
+      <div class="gallery-item">
+        <img src="%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%94%D7%99%D7%A8%D7%95/ChatGPT%20Image%20May%2017%2C%202026%2C%2001_55_06%20PM%20%283%29.png" alt="Event">
+      </div>
+
+      <!-- 7 -->
+      <div class="gallery-item">
+        <img src="%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%94%D7%99%D7%A8%D7%95/ChatGPT%20Image%20May%2017%2C%202026%2C%2001_55_24%20PM%20%281%29.png" alt="Event">
+      </div>
+
+      <!-- 8 tall -->
+      <div class="gallery-item g-tall">
+        <img src="%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%94%D7%99%D7%A8%D7%95/ChatGPT%20Image%20May%2018%2C%202026%2C%2011_31_45%20AM.png" alt="Event">
+      </div>
+
+      <!-- 9 -->
+      <div class="gallery-item">
+        <img src="%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%94%D7%99%D7%A8%D7%95/ChatGPT%20Image%20May%2017%2C%202026%2C%2001_55_24%20PM%20%282%29.png" alt="Event">
+      </div>
+
+      <!-- 10 -->
+      <div class="gallery-item">
+        <img src="%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%94%D7%99%D7%A8%D7%95/ChatGPT%20Image%20May%2017%2C%202026%2C%2001_55_26%20PM%20%284%29.png" alt="Event">
+      </div>
+
+      <!-- 11 -->
+      <div class="gallery-item">
+        <img src="%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%94%D7%99%D7%A8%D7%95/ChatGPT%20Image%20May%2017%2C%202026%2C%2001_55_27%20PM%20%285%29.png" alt="Event">
+      </div>
+
+      <!-- 12 wide -->
+      <div class="gallery-item g-wide">
+        <img src="%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%94%D7%99%D7%A8%D7%95/ChatGPT%20Image%20May%2017%2C%202026%2C%2001_55_35%20PM%20%283%29.png" alt="Event">
+      </div>
+
+      <!-- 13 -->
+      <div class="gallery-item">
+        <img src="%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%94%D7%99%D7%A8%D7%95/ChatGPT%20Image%20May%2017%2C%202026%2C%2001_55_36%20PM%20%284%29.png" alt="Event">
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     REVIEWS
+════════════════════════════════════════════ -->
+<section id="reviews" style="background:#101014; padding:100px 0; overflow:hidden; position:relative;">
+  <div class="stroke-bg">REVIEWS</div>
+
+  <div style="max-width:1200px; margin:0 auto; padding:0 40px; position:relative; z-index:1;">
+
+    <!-- Header -->
+    <div style="text-align:center; margin-bottom:60px;">
+      <div class="chip" style="justify-content:center;">
+        <span class="chip-text">ביקורות</span>
+        <div style="width:28px; height:2px; background:#149DFF; border-radius:2px;"></div>
+      </div>
+      <h2 style="font-size:clamp(2.2rem,5vw,3.2rem); font-weight:900; color:#F7F7F7;">מה אומרים עלינו</h2>
+    </div>
+
+    <!-- Cards -->
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:20px;" class="reviews-grid">
+
+      <!-- Card 1 -->
+      <div class="review-card reveal">
+        <div style="display:flex; gap:3px; margin-bottom:20px; direction:ltr; justify-content:flex-end;">
+          <span style="color:#F4B45F; font-size:1.1rem;">★★★★★</span>
+        </div>
+        <p style="color:#D9D9D9; font-size:.9rem; line-height:1.8; font-weight:400; margin-bottom:24px; font-style:italic;">
+          "אדם קרא את הקהל שלנו בצורה מושלמת — התחיל רגוע ואלגנטי, ועם הזמן הפך את האולם למסיבה. כל שיר בדיוק בזמן הנכון. לא נתאר את החתונה שלנו בלעדיו."
+        </p>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,#149DFF,#6B2DFF); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.9rem; color:#fff; flex-shrink:0;">ש</div>
+          <div>
+            <div style="color:#F7F7F7; font-size:.88rem; font-weight:700;">שרה ודוד לוי</div>
+            <div style="color:rgba(217,217,217,.4); font-size:.75rem; margin-top:2px;">חתונה, 2024</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 — featured -->
+      <div class="review-card reveal reveal-delay-1" style="border-color:rgba(139,92,255,.3); box-shadow:0 0 50px rgba(139,92,255,.08);">
+        <div style="display:flex; gap:3px; margin-bottom:20px; direction:ltr; justify-content:flex-end;">
+          <span style="color:#F4B45F; font-size:1.1rem;">★★★★★</span>
+        </div>
+        <p style="color:#D9D9D9; font-size:.9rem; line-height:1.8; font-weight:400; margin-bottom:24px; font-style:italic;">
+          "האירוע שלנו קיבל ציון 10 בעיקר בזכות אדם. נוכחות הבמה שלו, הסאונד והאנרגיה — הכל היה מדויק. אנשים עדיין מדברים על זה חודשים אחרי."
+        </p>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,#6B2DFF,#8B5CFF); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.9rem; color:#fff; flex-shrink:0;">ר</div>
+          <div>
+            <div style="color:#F7F7F7; font-size:.88rem; font-weight:700;">רון כהן</div>
+            <div style="color:rgba(217,217,217,.4); font-size:.75rem; margin-top:2px;">אירוע חברה, 2024</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="review-card reveal reveal-delay-2">
+        <div style="display:flex; gap:3px; margin-bottom:20px; direction:ltr; justify-content:flex-end;">
+          <span style="color:#F4B45F; font-size:1.1rem;">★★★★★</span>
+        </div>
+        <p style="color:#D9D9D9; font-size:.9rem; line-height:1.8; font-weight:400; margin-bottom:24px; font-style:italic;">
+          "הזמנו את אדם למסיבה פרטית ופשוט שכחנו שיש מארגן אחר — הוא ניהל את כל האנרגיה. דיוק מוחלט, בחירות מוזיקליות מעולות. בוודאי נחזור."
+        </p>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,#149DFF,#8B5CFF); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.9rem; color:#fff; flex-shrink:0;">מ</div>
+          <div>
+            <div style="color:#F7F7F7; font-size:.88rem; font-weight:700;">מיכל אברהם</div>
+            <div style="color:rgba(217,217,217,.4); font-size:.75rem; margin-top:2px;">מסיבת יוקרה, 2024</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <style>
+    @media (max-width: 900px) { .reviews-grid { grid-template-columns: 1fr !important; } }
+    @media (min-width: 540px) and (max-width: 900px) { .reviews-grid { grid-template-columns: repeat(2,1fr) !important; } }
+  </style>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     NEWS / MEDIA
+════════════════════════════════════════════ -->
+<section id="news" style="background:#0a0a0e; padding:100px 0; overflow:hidden;">
+  <div style="max-width:1200px; margin:0 auto; padding:0 40px;">
+
+    <!-- Header -->
+    <div style="margin-bottom:52px;">
+      <div class="chip"><span class="chip-text">מדיה</span></div>
+      <h2 style="font-size:clamp(2.2rem,5vw,3.2rem); font-weight:900; color:#F7F7F7;">חדשות ומדיה</h2>
+    </div>
+
+    <!-- Cards -->
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:20px;" class="news-grid">
+
+      <!-- News 1 -->
+      <article class="news-card reveal">
+        <div class="thumb" style="aspect-ratio:16/9;">
+          <img src="%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%94%D7%99%D7%A8%D7%95/ChatGPT%20Image%20May%2017%2C%202026%2C%2001_55_34%20PM%20%281%29.png" alt="News">
+        </div>
+        <div style="padding:24px;">
+          <div style="color:#149DFF; font-size:.68rem; letter-spacing:.18em; text-transform:uppercase; font-weight:600; margin-bottom:10px;">מאי 2026</div>
+          <h3 style="color:#F7F7F7; font-size:1.02rem; font-weight:800; line-height:1.35; margin-bottom:10px;">כשהמוזיקה עושה את ההבדל</h3>
+          <p style="color:rgba(217,217,217,.5); font-size:.84rem; line-height:1.7; margin-bottom:18px;">ראיון עם ADAM VERO על האינסטינקט המוזיקלי, קריאת קהל והאמנות מאחורי כל סט.</p>
+          <a href="#" style="color:#149DFF; font-size:.82rem; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:5px; transition:color .2s;">
+            קרא עוד ←
+          </a>
+        </div>
+      </article>
+
+      <!-- News 2 -->
+      <article class="news-card reveal reveal-delay-1">
+        <div class="thumb" style="aspect-ratio:16/9;">
+          <img src="%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%94%D7%99%D7%A8%D7%95/ChatGPT%20Image%20May%2017%2C%202026%2C%2001_55_35%20PM%20%283%29.png" alt="News">
+        </div>
+        <div style="padding:24px;">
+          <div style="color:#149DFF; font-size:.68rem; letter-spacing:.18em; text-transform:uppercase; font-weight:600; margin-bottom:10px;">אפריל 2026</div>
+          <h3 style="color:#F7F7F7; font-size:1.02rem; font-weight:800; line-height:1.35; margin-bottom:10px;">הופעת הגג שעצרה את הנשימה</h3>
+          <p style="color:rgba(217,217,217,.5); font-size:.84rem; line-height:1.7; margin-bottom:18px;">500 אורחים, סאנסט על גג תל אביב, וסט שהפך את האירוע לאגדה. הסיפור מאחורי הלילה.</p>
+          <a href="#" style="color:#149DFF; font-size:.82rem; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:5px; transition:color .2s;">
+            קרא עוד ←
+          </a>
+        </div>
+      </article>
+
+      <!-- News 3 -->
+      <article class="news-card reveal reveal-delay-2">
+        <div class="thumb" style="aspect-ratio:16/9;">
+          <img src="%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%94%D7%99%D7%A8%D7%95/ChatGPT%20Image%20May%2017%2C%202026%2C%2001_55_36%20PM%20%284%29.png" alt="News">
+        </div>
+        <div style="padding:24px;">
+          <div style="color:#149DFF; font-size:.68rem; letter-spacing:.18em; text-transform:uppercase; font-weight:600; margin-bottom:10px;">מרץ 2026</div>
+          <h3 style="color:#F7F7F7; font-size:1.02rem; font-weight:800; line-height:1.35; margin-bottom:10px;">DJ פרימיום לאירועי יוקרה</h3>
+          <p style="color:rgba(217,217,217,.5); font-size:.84rem; line-height:1.7; margin-bottom:18px;">מה שמאפיין ניסיון של 8 שנים בתעשיית הבידור: אמינות, סאונד ואנרגיה בלתי נשכחת.</p>
+          <a href="#" style="color:#149DFF; font-size:.82rem; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:5px; transition:color .2s;">
+            קרא עוד ←
+          </a>
+        </div>
+      </article>
+
+    </div>
+  </div>
+
+  <style>
+    @media (max-width: 767px) { .news-grid { grid-template-columns: 1fr !important; } }
+    @media (min-width: 540px) and (max-width: 767px) { .news-grid { grid-template-columns: repeat(2,1fr) !important; } }
+  </style>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     MUSIC PLAYER
+════════════════════════════════════════════ -->
+<section id="music" style="background:#050507; padding:100px 0; overflow:hidden; position:relative; min-height:820px;">
+
+  <!-- Fireworks overlay (screen blend — black transparent, colors glow) -->
+  <canvas id="fireworks-canvas"></canvas>
+
+  <!-- Headphones scroll-sequence canvas -->
+  <canvas id="headphones-canvas"></canvas>
+
+  <div style="max-width:720px; margin:0 auto; padding:0 28px; position:relative; z-index:3;">
+
+    <!-- Header -->
+    <div style="text-align:center; margin-bottom:60px;">
+      <div class="chip" style="justify-content:center;">
+        <span class="chip-text">האזן</span>
+        <div style="width:28px; height:2px; background:#149DFF; border-radius:2px;"></div>
+      </div>
+      <h2 style="font-size:clamp(2.2rem,5vw,3.2rem); font-weight:900; color:#F7F7F7; margin-bottom:10px;">מוזיקה</h2>
+      <p style="color:rgba(217,217,217,.45); font-size:.88rem;">טעימה מהסאונד של ADAM VERO</p>
+    </div>
+
+    <!-- Players -->
+    <div style="display:flex; flex-direction:column; gap:14px;">
+
+      <!-- Player 1 -->
+      <div class="player-card">
+        <div style="display:flex; align-items:center; gap:18px;">
+          <button class="play-btn" style="background:#149DFF;" onclick="togglePlay(this)">
+            <svg width="14" height="16" viewBox="0 0 14 16" fill="white"><path d="M1 1L13 8L1 15V1Z"/></svg>
+          </button>
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span style="color:#F7F7F7; font-size:.9rem; font-weight:700;">Set יוקרה — חתונת קיץ 2024</span>
+              <span style="color:rgba(217,217,217,.35); font-size:.75rem; flex-shrink:0; margin-right:8px;">1:02:30</span>
+            </div>
+            <div id="wave1" style="display:flex; align-items:center; gap:2px; height:48px; overflow:hidden;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Player 2 -->
+      <div class="player-card">
+        <div style="display:flex; align-items:center; gap:18px;">
+          <button class="play-btn" style="background:#6B2DFF;" onclick="togglePlay(this)">
+            <svg width="14" height="16" viewBox="0 0 14 16" fill="white"><path d="M1 1L13 8L1 15V1Z"/></svg>
+          </button>
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span style="color:#F7F7F7; font-size:.9rem; font-weight:700;">Deep House Set — גג תל אביב</span>
+              <span style="color:rgba(217,217,217,.35); font-size:.75rem; flex-shrink:0; margin-right:8px;">45:12</span>
+            </div>
+            <div id="wave2" style="display:flex; align-items:center; gap:2px; height:48px; overflow:hidden;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Player 3 -->
+      <div class="player-card">
+        <div style="display:flex; align-items:center; gap:18px;">
+          <button class="play-btn" style="background:#8B5CFF;" onclick="togglePlay(this)">
+            <svg width="14" height="16" viewBox="0 0 14 16" fill="white"><path d="M1 1L13 8L1 15V1Z"/></svg>
+          </button>
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span style="color:#F7F7F7; font-size:.9rem; font-weight:700;">Club Night Mix — מסיבה פרטית VIP</span>
+              <span style="color:rgba(217,217,217,.35); font-size:.75rem; flex-shrink:0; margin-right:8px;">58:47</span>
+            </div>
+            <div id="wave3" style="display:flex; align-items:center; gap:2px; height:48px; overflow:hidden;"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SoundCloud link -->
+    <div style="text-align:center; margin-top:36px;">
+      <a href="#" style="display:inline-flex; align-items:center; gap:8px; color:rgba(217,217,217,.4); font-size:.82rem; text-decoration:none; transition:color .2s;"
+         onmouseover="this.style.color='#149DFF'" onmouseout="this.style.color='rgba(217,217,217,.4)'">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M1.175 12.225c-.038 0-.066.025-.068.06l-.49 4.807.49 4.74c.002.037.03.063.068.063.04 0 .068-.028.07-.063l.556-4.74-.556-4.808c-.002-.035-.03-.06-.07-.06zm1.34-.238c-.042 0-.073.028-.075.066l-.43 5.045.43 4.764c.002.04.033.068.075.068.04 0 .072-.028.074-.068l.488-4.764-.488-5.045c-.002-.038-.033-.066-.074-.066zm1.358-.232c-.046 0-.08.032-.082.074l-.37 5.277.37 4.787c.002.043.036.075.082.075.045 0 .078-.032.08-.075l.42-4.787-.42-5.277c-.002-.042-.035-.074-.08-.074zm1.363-.167c-.05 0-.088.036-.09.082l-.31 5.444.31 4.81c.002.048.04.083.09.083.05 0 .087-.035.09-.083l.35-4.81-.35-5.444c-.003-.046-.04-.082-.09-.082zm8.618-5.11c-.29-.143-.614-.22-.953-.22-.63 0-1.198.253-1.614.663-.417-.546-1.063-.9-1.79-.9-.41 0-.8.12-1.13.322a.079.079 0 0 0-.042.07V21.05c0 .042.033.076.074.08H13.85a.079.079 0 0 0 .08-.08V6.678c0-.03-.014-.058-.037-.075zm5.548.534c-.163 0-.323.02-.478.06C18.5 5.38 17.355 4.508 16 4.508c-.41 0-.8.09-1.15.25v11.47a.08.08 0 0 0 .075.083l5.553.003a3.017 3.017 0 0 0 3.016-3.007 3.017 3.017 0 0 0-3.016-3.008 3.05 3.05 0 0 0-.618.063A3.993 3.993 0 0 0 19.4 7.012z"/></svg>
+        האזן ב-SoundCloud
+      </a>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     BOOKING / CONTACT
+════════════════════════════════════════════ -->
+<section id="contact" style="position:relative; background:#050507; padding:110px 0; overflow:hidden;">
+
+  <!-- Radial glows -->
+  <div class="glow-pulse" style="position:absolute; inset:0; background:radial-gradient(ellipse 70% 60% at 50% 50%, rgba(107,45,255,.18) 0%, transparent 70%); pointer-events:none;"></div>
+  <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:500px; height:500px; border-radius:50%; background:rgba(20,157,255,.05); filter:blur(90px); pointer-events:none;"></div>
+
+  <div style="max-width:640px; margin:0 auto; padding:0 28px; position:relative; z-index:1;">
+
+    <!-- Header -->
+    <div style="text-align:center; margin-bottom:56px;">
+      <div class="chip" style="justify-content:center;">
+        <span class="chip-text">הזמנה</span>
+        <div style="width:28px; height:2px; background:#149DFF; border-radius:2px;"></div>
+      </div>
+      <h2 style="font-size:clamp(2.2rem,5vw,3.2rem); font-weight:900; color:#F7F7F7; margin-bottom:12px;">צרו קשר</h2>
+      <p style="color:rgba(217,217,217,.5); font-size:.92rem; line-height:1.7;">מוכנים ליצור חוויה בלתי נשכחת?<br>השאירו פרטים ונחזור אליכם בהקדם</p>
+    </div>
+
+    <!-- Form -->
+    <form onsubmit="handleSubmit(event)" style="display:flex; flex-direction:column; gap:32px;">
+
+      <!-- Row: Name + Phone -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:28px;" class="form-row">
+        <div class="field">
+          <label>שם מלא</label>
+          <input type="text" placeholder="שמך המלא" required>
+        </div>
+        <div class="field">
+          <label>טלפון</label>
+          <input type="tel" placeholder="050-000-0000" required>
+        </div>
+      </div>
+
+      <!-- Row: Email + Date -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:28px;" class="form-row">
+        <div class="field">
+          <label>אימייל</label>
+          <input type="email" placeholder="your@email.com" required>
+        </div>
+        <div class="field">
+          <label>תאריך האירוע</label>
+          <input type="date" style="color-scheme:dark;">
+        </div>
+      </div>
+
+      <!-- Event type -->
+      <div class="field">
+        <label>סוג האירוע</label>
+        <select required>
+          <option value="" disabled selected>בחר סוג אירוע...</option>
+          <option value="wedding">חתונה</option>
+          <option value="corporate">אירוע עסקי</option>
+          <option value="club">מועדון</option>
+          <option value="private">מסיבה פרטית</option>
+          <option value="other">אחר</option>
+        </select>
+      </div>
+
+      <!-- Message -->
+      <div class="field">
+        <label>הודעה</label>
+        <textarea rows="4" placeholder="ספרו לנו על האירוע שלכם..."></textarea>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn-primary" style="width:100%; padding:17px; font-size:1rem; font-weight:800; letter-spacing:.04em; border-radius:16px;">
+        שלח בקשת הזמנה
+      </button>
+
+    </form>
+
+    <!-- Social row -->
+    <div class="reveal reveal-delay-2" style="display:flex; justify-content:center; gap:32px; margin-top:52px;">
+
+      <!-- Instagram -->
+      <a href="#" class="social-btn" aria-label="Instagram">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+        </svg>
+      </a>
+
+      <!-- YouTube -->
+      <a href="#" class="social-btn" aria-label="YouTube">
+        <svg width="24" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+        </svg>
+      </a>
+
+      <!-- SoundCloud -->
+      <a href="#" class="social-btn" aria-label="SoundCloud">
+        <svg width="28" height="22" viewBox="0 0 28 22" fill="currentColor">
+          <path d="M0.98 14.55c-.032 0-.057.022-.059.052l-.425 4.175.425 4.115c.002.032.027.054.059.054.034 0 .059-.024.06-.054l.483-4.115-.483-4.175c-.001-.03-.026-.052-.06-.052zm1.162-.207c-.036 0-.063.024-.065.057l-.373 4.38.373 4.136c.002.034.029.059.065.059.035 0 .062-.025.064-.059l.424-4.136-.424-4.38c-.002-.033-.029-.057-.064-.057zm1.178-.2c-.04 0-.07.028-.071.064l-.32 4.58.32 4.154c.002.037.031.065.071.065.04 0 .068-.028.07-.065l.364-4.154-.364-4.58c-.002-.036-.03-.064-.07-.064zm1.182-.145c-.043 0-.076.031-.078.071l-.267 4.725.267 4.173c.002.042.035.072.078.072.043 0 .075-.03.078-.072l.304-4.173-.304-4.725c-.003-.04-.035-.071-.078-.071zm7.48-4.432c-.252-.124-.534-.19-.827-.19-.547 0-1.04.22-1.4.575-.362-.474-.923-.781-1.554-.781-.356 0-.694.104-.98.28a.068.068 0 0 0-.036.06V18.81c0 .036.029.066.064.069H11.984a.069.069 0 0 0 .069-.069V9.67a.069.069 0 0 0-.032-.065zm4.82.463c-.141 0-.28.017-.415.052C16.078 5.41 15.074 4.652 13.894 4.652c-.357 0-.695.078-1 .217v9.96a.07.07 0 0 0 .065.072l4.82.002a2.62 2.62 0 0 0 2.618-2.61 2.62 2.62 0 0 0-2.618-2.611 2.645 2.645 0 0 0-.537.055A3.464 3.464 0 0 0 16.802 10.034z"/>
+        </svg>
+      </a>
+
+      <!-- WhatsApp -->
+      <a href="#" class="social-btn" aria-label="WhatsApp">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+      </a>
+
+    </div>
+
+  </div>
+
+  <!-- Form responsive -->
+  <style>
+    @media (max-width: 520px) { .form-row { grid-template-columns: 1fr !important; } }
+  </style>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════ -->
+<footer style="background:#050507; border-top:1px solid rgba(255,255,255,.05); padding:52px 40px;">
+  <div style="max-width:1200px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:24px;">
+
+    <!-- Brand -->
+    <div>
+      <div class="brand" style="font-size:1.3rem; color:#F7F7F7; letter-spacing:-.02em; margin-bottom:4px;">ADAM VERO</div>
+      <div style="color:rgba(217,217,217,.35); font-size:.78rem; letter-spacing:.06em;">פרימיום. מדויק. בלתי נשכח.</div>
+    </div>
+
+    <!-- Copyright -->
+    <div style="color:rgba(217,217,217,.25); font-size:.78rem; text-align:center;">
+      © 2025 ADAM VERO. כל הזכויות שמורות.
+    </div>
+
+    <!-- Scroll to top -->
+    <a href="#hero" style="display:inline-flex; align-items:center; gap:7px; color:rgba(217,217,217,.35); font-size:.78rem; text-decoration:none; transition:color .2s;"
+       onmouseover="this.style.color='#149DFF'" onmouseout="this.style.color='rgba(217,217,217,.35)'">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M7 11V3M7 3L3 7M7 3l4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      חזרה למעלה
+    </a>
+
+  </div>
+</footer>
+
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════ -->
+<script>
+  /* ── NAV SCROLL ── */
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  }, { passive: true });
+
+  /* ── MOBILE MENU ── */
+  let navOpen = false;
+  const mobileNav = document.getElementById('mobile-nav');
+  const hamBtn    = document.getElementById('ham-btn');
+
+  function toggleNav() {
+    navOpen = !navOpen;
+    mobileNav.classList.toggle('open', navOpen);
+    hamBtn.classList.toggle('open', navOpen);
+    document.body.style.overflow = navOpen ? 'hidden' : '';
+  }
+  function closeNav() {
+    navOpen = false;
+    mobileNav.classList.remove('open');
+    hamBtn.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  /* ── SMOOTH SCROLL ── */
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
+
+  /* ════════════════════════════════════
+     GSAP SCROLL EXPERIENCE
+  ════════════════════════════════════ */
+  gsap.registerPlugin(ScrollTrigger);
+
+  const noMotion  = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isMobile  = window.innerWidth < 768;
+  const isTablet  = window.innerWidth < 1024;
+
+  /* ── SCROLL PROGRESS BAR ── */
+  const scrollBar = document.getElementById('scroll-bar');
+  window.addEventListener('scroll', () => {
+    const pct = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight);
+    scrollBar.style.transform = `scaleX(${pct})`;
+  }, { passive: true });
+
+  /* ── CURSOR GLOW (desktop only) ── */
+  const cursorGlow = document.getElementById('cursor-glow');
+  if (window.innerWidth > 768) {
+    document.addEventListener('mousemove', e => {
+      cursorGlow.style.left = e.clientX + 'px';
+      cursorGlow.style.top  = e.clientY + 'px';
+      cursorGlow.style.opacity = '1';
+    });
+    document.addEventListener('mouseleave', () => { cursorGlow.style.opacity = '0'; });
+  }
+
+  /* ── STAT COUNTER ── */
+  function animateCounter(el, target, suffix, duration) {
+    if (!el) return;
+    const obj = { val: 0 };
+    gsap.to(obj, {
+      val: target,
+      duration: duration || 1.8,
+      ease: 'power2.out',
+      onUpdate: function() {
+        el.textContent = Math.round(obj.val) + suffix;
+      }
+    });
+  }
+
+  if (!noMotion) {
+
+    /* ── HERO: video parallax & content fade-out (scrub) ── */
+    if (!isMobile) {
+      gsap.to('#hero-video', {
+        yPercent: 18,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#hero',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 1.8,
+        }
+      });
+
+      gsap.to('#hero-content', {
+        yPercent: 28,
+        opacity: 0,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#hero',
+          start: 'top top',
+          end: '60% top',
+          scrub: 1.2,
+        }
+      });
+    }
+
+    /* ── ABOUT: portrait slides (reduced movement on mobile) ── */
+    const xImg  = isMobile ? 40 : 90;
+    const xText = isMobile ? 30 : 60;
+
+    gsap.fromTo('#about .about-grid > :first-child',
+      { x: xImg, opacity: 0, scale: isMobile ? 0.97 : 0.95 },
+      {
+        x: 0, opacity: 1, scale: 1,
+        duration: 1.1, ease: 'power3.out',
+        scrollTrigger: { trigger: '#about', start: 'top 78%', once: true }
+      }
+    );
+
+    /* ── ABOUT: text stagger ── */
+    gsap.fromTo('#about .about-grid > :last-child > *',
+      { x: -xText, opacity: 0 },
+      {
+        x: 0, opacity: 1,
+        stagger: 0.11, duration: 0.9, ease: 'power3.out',
+        scrollTrigger: { trigger: '#about', start: 'top 72%', once: true }
+      }
+    );
+
+    /* ── ABOUT: stat count-up ── */
+    ScrollTrigger.create({
+      trigger: '#about',
+      start: 'top 55%',
+      once: true,
+      onEnter: () => {
+        animateCounter(document.getElementById('stat-events'), 150, '+', 1.6);
+        animateCounter(document.getElementById('stat-years'),    8,  '',  1.2);
+        animateCounter(document.getElementById('stat-pct'),    100, '%', 1.8);
+      }
+    });
+
+    /* ── GALLERY: staggered entrance ── */
+    const galleryItems = gsap.utils.toArray('.gallery-item');
+    if (window.innerWidth < 768) {
+      /* Mobile: each item slides in from alternating sides */
+      galleryItems.forEach(function(item, i) {
+        gsap.fromTo(item,
+          { opacity: 0, x: i % 2 === 0 ? '110%' : '-110%' },
+          {
+            opacity: 1, x: 0,
+            duration: 0.65, ease: 'power3.out',
+            scrollTrigger: {
+              trigger: item,
+              start: 'top 88%',
+              once: true,
+            }
+          }
+        );
+      });
+    } else {
+      /* Desktop: staggered y-entrance */
+      gsap.fromTo(galleryItems,
+        { opacity: 0, y: 80, scale: 0.92 },
+        {
+          opacity: 1, y: 0, scale: 1,
+          stagger: { each: 0.07, from: 'start' },
+          duration: 0.85, ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '#shows .gallery-grid',
+            start: 'top 82%',
+            once: true,
+          }
+        }
+      );
+    }
+
+    /* ── GALLERY: internal image parallax (depth effect) ── */
+    galleryItems.forEach(item => {
+      const img = item.querySelector('img');
+      if (!img) return;
+      gsap.fromTo(img,
+        { y: '-7%' },
+        {
+          y: '7%',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: item,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 1.5,
+          }
+        }
+      );
+    });
+
+    /* ── REVIEWS: stagger up ── */
+    gsap.fromTo('.review-card',
+      { opacity: 0, y: 65, scale: 0.97 },
+      {
+        opacity: 1, y: 0, scale: 1,
+        stagger: 0.15, duration: 0.95, ease: 'power3.out',
+        scrollTrigger: {
+          trigger: '#reviews .reviews-grid',
+          start: 'top 78%',
+          once: true,
+        }
+      }
+    );
+
+    /* ── NEWS: stagger ── */
+    gsap.fromTo('.news-card',
+      { opacity: 0, y: 70 },
+      {
+        opacity: 1, y: 0,
+        stagger: 0.13, duration: 0.88, ease: 'power3.out',
+        scrollTrigger: {
+          trigger: '#news .news-grid',
+          start: 'top 80%',
+          once: true,
+        }
+      }
+    );
+
+    /* ── MUSIC players: slide in ── */
+    gsap.fromTo('.player-card',
+      { opacity: 0, y: 50, x: isMobile ? 0 : -35 },
+      {
+        opacity: 1, y: 0, x: 0,
+        stagger: 0.14, duration: 0.9, ease: 'power3.out',
+        scrollTrigger: {
+          trigger: '#music',
+          start: 'top 75%',
+          once: true,
+        }
+      }
+    );
+
+    /* ── BOOKING FORM fields: sequential ── */
+    gsap.fromTo('#contact .field',
+      { opacity: 0, y: 28 },
+      {
+        opacity: 1, y: 0,
+        stagger: 0.09, duration: 0.7, ease: 'power2.out',
+        scrollTrigger: {
+          trigger: '#contact form',
+          start: 'top 82%',
+          once: true,
+        }
+      }
+    );
+    gsap.fromTo('#contact button[type="submit"]',
+      { opacity: 0, y: 20, scale: 0.97 },
+      {
+        opacity: 1, y: 0, scale: 1,
+        duration: 0.75, ease: 'power2.out',
+        scrollTrigger: {
+          trigger: '#contact form',
+          start: 'top 65%',
+          once: true,
+        }
+      }
+    );
+    gsap.fromTo('#contact .social-btn',
+      { opacity: 0, y: 22 },
+      {
+        opacity: 1, y: 0,
+        stagger: 0.07, duration: 0.7, ease: 'power2.out',
+        scrollTrigger: {
+          trigger: '#contact form',
+          start: 'top 50%',
+          once: true,
+        }
+      }
+    );
+
+    /* ── SECTION HEADINGS ── */
+    gsap.utils.toArray('#about h2, #shows h2, #reviews h2, #news h2, #music h2, #contact h2').forEach(h => {
+      gsap.fromTo(h,
+        { opacity: 0, y: 44, skewY: 1.5 },
+        {
+          opacity: 1, y: 0, skewY: 0,
+          duration: 0.95, ease: 'power3.out',
+          scrollTrigger: { trigger: h, start: 'top 86%', once: true }
+        }
+      );
+    });
+
+    /* ── CHIP LABELS ── */
+    gsap.utils.toArray('.chip').forEach(chip => {
+      gsap.fromTo(chip,
+        { opacity: 0, x: 28 },
+        {
+          opacity: 1, x: 0,
+          duration: 0.7, ease: 'power2.out',
+          scrollTrigger: { trigger: chip, start: 'top 90%', once: true }
+        }
+      );
+    });
+
+    /* ── STROKE BG TEXT parallax ── */
+    gsap.utils.toArray('.stroke-bg').forEach(bg => {
+      gsap.fromTo(bg,
+        { yPercent: -10 },
+        {
+          yPercent: 10,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: bg.closest('section'),
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 2,
+          }
+        }
+      );
+    });
+
+    /* ── FOOTER entrance ── */
+    gsap.fromTo('footer > div > *',
+      { opacity: 0, y: 28 },
+      {
+        opacity: 1, y: 0,
+        stagger: 0.12, duration: 0.8, ease: 'power2.out',
+        scrollTrigger: { trigger: 'footer', start: 'top 92%', once: true }
+      }
+    );
+
+  } else {
+    /* Reduced motion: instantly show all reveal elements */
+    document.querySelectorAll('.reveal').forEach(el => el.style.opacity = '1');
+  }
+
+  /* ── WAVEFORM GENERATOR ── */
+  function buildWaveform(id, c1, c2) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const count = 64;
+    el.innerHTML = '';
+    for (let i = 0; i < count; i++) {
+      const raw = Math.sin(i * 0.28) * 0.28 + Math.sin(i * 0.72) * 0.2 + Math.random() * 0.52;
+      const h   = Math.max(4, Math.min(44, Math.round((raw + 0.1) * 36)));
+      const d   = document.createElement('div');
+      d.className = 'bar';
+      d.style.cssText = [
+        'width:3px', `height:${h}px`, 'border-radius:2px', 'flex-shrink:0', 'cursor:pointer',
+        `background:linear-gradient(to top,${c1},${c2})`,
+        `animation:wave ${(0.7 + Math.random() * 0.9).toFixed(2)}s ease-in-out infinite`,
+        `animation-delay:${(i * 0.028).toFixed(3)}s`,
+        `opacity:${(0.45 + (h / 44) * 0.55).toFixed(2)}`
+      ].join(';');
+      el.appendChild(d);
+    }
+  }
+
+  window.addEventListener('load', () => {
+    buildWaveform('wave1', '#149DFF', '#66c8ff');
+    buildWaveform('wave2', '#6B2DFF', '#149DFF');
+    buildWaveform('wave3', '#8B5CFF', '#6B2DFF');
+  });
+
+  /* ── PLAY TOGGLE (visual only) ── */
+  function togglePlay(btn) {
+    const isPlaying = btn.dataset.playing === '1';
+    btn.dataset.playing = isPlaying ? '0' : '1';
+    btn.innerHTML = isPlaying
+      ? '<svg width="14" height="16" viewBox="0 0 14 16" fill="white"><path d="M1 1L13 8L1 15V1Z"/></svg>'
+      : '<svg width="12" height="16" viewBox="0 0 12 16" fill="white"><rect x="0" y="0" width="4" height="16" rx="2"/><rect x="8" y="0" width="4" height="16" rx="2"/></svg>';
+    const wave = btn.closest('.player-card').querySelector('[id^="wave"]');
+    if (wave) {
+      wave.querySelectorAll('.bar').forEach(b => {
+        b.style.animationPlayState = isPlaying ? 'paused' : 'running';
+      });
+    }
+  }
+
+  /* ── FORM SUBMIT ── */
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.textContent = '✓ הבקשה נשלחה! נחזור אליכם בקרוב';
+    btn.style.background = '#16a34a';
+    btn.style.boxShadow  = '0 0 24px rgba(22,163,74,.4)';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = 'שלח בקשת הזמנה';
+      btn.style.background = '';
+      btn.style.boxShadow  = '';
+      btn.disabled = false;
+      e.target.reset();
+    }, 4000);
+  }
+</script>
+
+<!-- ── Headphones fade-in trigger ── -->
+<script>
+(function() {
+  var canvas  = document.getElementById('headphones-canvas');
+  var section = document.getElementById('music');
+  if (!canvas || !section) return;
+  function show() { canvas.classList.add('hp-visible'); }
+  var io = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+      if (e.isIntersecting) { show(); io.disconnect(); }
+    });
+  }, { threshold: 0.1 });
+  io.observe(section);
+  setTimeout(show, 4000); /* fallback */
+})();
+</script>
+
+<!-- ═══════════════════════════════════════════
+     HEADPHONES — Scroll-synced image sequence
+════════════════════════════════════════════ -->
+<script>
+(function () {
+  var canvas  = document.getElementById('headphones-canvas');
+  var section = document.getElementById('music');
+  if (!canvas || !section) return;
+
+  var ctx = canvas.getContext('2d');
+  var TOTAL = 152;
+  var frames = [];
+  var loadedCount = 0;
+  var ready = false;
+  var lastFrameIdx = -1;
+  var rafPending = false;
+
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resizeCanvas() {
+    canvas.width  = (section.offsetWidth  || window.innerWidth)  * dpr;
+    canvas.height = (section.offsetHeight || 820) * dpr;
+    lastFrameIdx  = -1;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', function() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    resizeCanvas();
+  });
+
+  var folderPath = encodeURIComponent('סרטון כניסה אוזניות לדף');
+
+  for (var i = 0; i < TOTAL; i++) {
+    var img = new Image();
+    img.src = folderPath + '/frame_' + ('00' + i).slice(-3) + '_delay-0.033s.png';
+    img.onload = (function() {
+      loadedCount++;
+      if (loadedCount === TOTAL) { ready = true; drawFrame(); }
+    });
+    frames.push(img);
+  }
+
+  function getProgress() {
+    var rect = section.getBoundingClientRect();
+    var vh   = window.innerHeight;
+    return Math.max(0, Math.min(1, (vh - rect.top) / (section.offsetHeight + vh)));
+  }
+
+  var tempCanvas = document.createElement('canvas');
+  var tempCtx    = tempCanvas.getContext('2d');
+
+  function drawFrame() {
+    if (!ready) return;
+    var idx = Math.round(getProgress() * (TOTAL - 1));
+    if (idx === lastFrameIdx) return;
+    lastFrameIdx = idx;
+
+    var img = frames[idx];
+    if (!img.complete || !img.naturalWidth) return;
+
+    var isMobile = window.innerWidth < 768;
+
+    /* Desktop: native 1920×1080 → downscale = sharp. Mobile: cap at 800px. */
+    var tw = isMobile ? Math.min(img.naturalWidth, 800) : img.naturalWidth;
+    var th = Math.round(tw * img.naturalHeight / img.naturalWidth);
+    tempCanvas.width  = tw;
+    tempCanvas.height = th;
+    tempCtx.drawImage(img, 0, 0, tw, th);
+
+    /* Remove near-white pixels with smooth feather */
+    var id = tempCtx.getImageData(0, 0, tw, th);
+    var d  = id.data;
+    var lo = 190, hi = 235;
+    for (var k = 0; k < d.length; k += 4) {
+      var mn = Math.min(d[k], d[k+1], d[k+2]);
+      if (mn > lo) {
+        d[k+3] = Math.round(d[k+3] * Math.max(0, 1 - (mn - lo) / (hi - lo)));
+      }
+    }
+    tempCtx.putImageData(id, 0, 0);
+
+    /* Draw to main canvas — coords in physical buffer pixels (DPR-aware) */
+    var cw = canvas.width, ch = canvas.height;
+    ctx.clearRect(0, 0, cw, ch);
+    var scale;
+    if (isMobile) {
+      scale = (cw * 0.85) / tw;
+      var maxByH = (window.innerHeight * dpr * 0.7) / th;
+      if (scale > maxByH) scale = maxByH;
+    } else {
+      scale = Math.min((cw * 0.92) / tw, (ch * 0.90) / th);
+    }
+    var dw = tw * scale, dh = th * scale;
+    var dx = (cw - dw) / 2;
+    var dy = isMobile
+      ? Math.max(0, (ch - dh) * 0.35)
+      : (ch - dh) / 2;
+    ctx.drawImage(tempCanvas, dx, dy, dw, dh);
+  }
+
+  function onScroll() {
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(function() { drawFrame(); rafPending = false; });
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+})();
+</script>
+
+<!-- ═══════════════════════════════════════════
+     FIREWORKS — #music section
+════════════════════════════════════════════ -->
+<script>
+(function () {
+  var canvas  = document.getElementById('fireworks-canvas');
+  var section = document.getElementById('music');
+  if (!canvas || !section) return;
+
+  var ctx = canvas.getContext('2d');
+  var fireworks = [];
+  var lastTime  = Date.now();
+  var nextDelay = 1000 + Math.random() * 2000;
+  var animId    = null;
+  var running   = false;
+
+  var colors = ['#9b87f5','#D946EF','#F97316','#0EA5E9','#ea384c','#10B981','#FCD34D'];
+
+  function resize() {
+    canvas.width  = section.offsetWidth  || window.innerWidth;
+    canvas.height = section.offsetHeight || 820;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function createFirework() {
+    var w = canvas.width, h = canvas.height;
+    var angle = (Math.random() * Math.PI) / 2 - Math.PI / 4;
+    var vel   = 6 + Math.random() * 4;
+    fireworks.push({
+      x: Math.random() * w,
+      y: h,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vx: Math.sin(angle) * vel,
+      vy: -Math.cos(angle) * vel * 1.5,
+      particles: [],
+      exploded: false,
+      targetY: h * (0.1 + Math.random() * 0.4)
+    });
+  }
+
+  function explode(fw) {
+    var n = 60 + Math.floor(Math.random() * 40);
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var v = Math.random() * 5 + 1;
+      fw.particles.push({
+        x: fw.x, y: fw.y,
+        color: fw.color,
+        vx: Math.cos(a) * v * (0.5 + Math.random()),
+        vy: Math.sin(a) * v * (0.5 + Math.random()),
+        alpha: 1,
+        life: Math.random() * 30 + 30,
+        size: Math.random() * 3 + 1
+      });
+    }
+    fw.exploded = true;
+  }
+
+  function tick() {
+    if (!running) return;
+
+    ctx.fillStyle = 'rgba(0,0,0,0.1)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (var i = fireworks.length - 1; i >= 0; i--) {
+      var fw = fireworks[i];
+      if (!fw.exploded) {
+        fw.x += fw.vx;
+        fw.y += fw.vy;
+        fw.vy += 0.1;
+        ctx.beginPath();
+        ctx.arc(fw.x, fw.y, 3, 0, Math.PI * 2);
+        ctx.fillStyle = fw.color;
+        ctx.fill();
+        if (fw.y <= fw.targetY || fw.vy >= 0 || fw.x < 0 || fw.x > canvas.width) {
+          if (fw.y > 0 && fw.y < canvas.height) explode(fw);
+          else fireworks.splice(i, 1);
+        }
+      } else {
+        for (var j = fw.particles.length - 1; j >= 0; j--) {
+          var p = fw.particles[j];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.05;
+          p.alpha -= 1 / p.life;
+          if (p.alpha <= 0.1) { fw.particles.splice(j, 1); continue; }
+          ctx.globalAlpha = p.alpha;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        if (fw.particles.length === 0) fireworks.splice(i, 1);
+      }
+    }
+
+    var now = Date.now();
+    if (now - lastTime > nextDelay) {
+      var n = Math.floor(Math.random() * 2) + 1;
+      for (var k = 0; k < n; k++) createFirework();
+      lastTime  = now;
+      nextDelay = 1000 + Math.random() * 2000;
+    }
+
+    animId = requestAnimationFrame(tick);
+  }
+
+  function start() {
+    if (running) return;
+    running = true;
+    for (var i = 0; i < 3; i++) createFirework();
+    lastTime = Date.now();
+    tick();
+  }
+
+  function stop() {
+    running = false;
+    if (animId) { cancelAnimationFrame(animId); animId = null; }
+  }
+
+  var io = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) { e.isIntersecting ? start() : stop(); });
+  }, { threshold: 0.05 });
+  io.observe(section);
+})();
+</script>
+
+</body>
+</html>
